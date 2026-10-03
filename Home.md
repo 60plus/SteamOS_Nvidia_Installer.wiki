@@ -1,6 +1,6 @@
 # SteamOS NVIDIA manual
 
-![From a recovery image to a SteamOS PC](https://raw.githubusercontent.com/60plus/steamos-nvidia-installer/main/images/Sos2.png)
+![From a recovery image to a SteamOS PC](https://raw.githubusercontent.com/60plus/SteamOS_Nvidia_Installer/main/images/Sos2.png)
 
 Build a USB installer, install SteamOS on your NVIDIA PC, and keep it running.
 Choose the guide for what you want to do.
