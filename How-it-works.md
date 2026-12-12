@@ -3,8 +3,8 @@
 # How it works
 
 This page explains the implementation for contributors. For installation steps,
-use [Build the USB image](Build-the-USB-image) and
-[Install and first boot](Install-and-first-boot).
+use [Build the USB image](Build-the-USB-image.md) and
+[Install and first boot](Install-and-first-boot.md).
 
 ## What the project changes
 
@@ -29,9 +29,12 @@ The builder uses an isolated build root to compile NVIDIA's open kernel modules
 against that kernel. It copies the required userspace libraries into the image,
 checks them with the target's loaders and generates the boot files. The 32-bit
 checks are for 32-bit games and their runtime dependencies on a 64-bit OS.
-`--trim-cuda` removes compute libraries; it does not switch the OS to another
-architecture. Package caches speed up repeated builds, but cached output still
-has to match the selected inputs.
+`--trim-cuda` removes optional compute components while retaining the CUDA driver
+API, NVENC and NVDEC libraries used by streaming. It does not switch the OS to
+another architecture. Both initial builds and OS repair copy only explicitly
+listed package files, excluding directory entries that could pull in build tools.
+Package caches speed up repeated builds, but cached output still has to match
+the selected inputs.
 
 The build adds installation shortcuts and records image provenance. The source
 image is retained. A successful shell syntax check is not proof that an image
@@ -216,7 +219,7 @@ other hardware or SteamOS releases.
 
 This mechanism cannot deliver every possible change to image building or disk
 layout. Such changes may still need a new installer. See
-[Installer updates](Installer-Updates) for the user workflow.
+[Installer updates](Installer-Updates.md) for the user workflow.
 
 ## Recovery and interrupted work
 
@@ -245,7 +248,7 @@ failures need separate coverage. Keep recovery media available.
 
 ## Performance overlay
 
-An image built with all components in the [build guide](Build-the-USB-image#complete-build) includes the corrected MangoApp. Custom builds add it
+An image built with all components in the [build guide](Build-the-USB-image.md#complete-build) includes the corrected MangoApp. Custom builds add it
 with `--mangoapp-dir`. It is built from a pinned MangoHud revision with
 an upstream fix that refreshes NVIDIA sensor settings on each sampling cycle.
 A second patch hides unsupported NVIDIA voltage and junction temperature fields.
@@ -269,7 +272,7 @@ installing an unusable overlay.
 
 ## Capture-color correction
 
-An image built with all components in the [build guide](Build-the-USB-image#complete-build)
+An image built with all components in the [build guide](Build-the-USB-image.md#complete-build)
 includes a separately maintained Gamescope build, based on version 3.17.1 in installer
 0.2.9. The capture-color and sampled-texture fixes entered our pinned upstream source
 with 0.2.7. In 0.2.9, upstream commit `4d55a3a08b0d13bf34ed3d21b1498db2611611e1`
@@ -383,7 +386,7 @@ The fix travels in the Gamescope artifact, so it reaches a system either with a 
 image or with a signed release that carries that artifact, provided the installed
 tools are already 0.1.9 or later. An installation on older tools has to reach 0.1.9
 first, and receives the artifact with the release after that. See
-[Updating from an older installer](Installer-Updates#updating-from-an-older-installer)
+[Updating from an older installer](Installer-Updates.md#updating-from-an-older-installer)
 for the order. It was published in 0.2.0.
 
 ## Changing the output to 4K on NVIDIA
@@ -443,7 +446,7 @@ memory layout and plane descriptors must agree with the format selected by Steam
 NV12 stores interleaved U/V chroma; NV21 reverses that order. The correction changes
 the exported NV12 chroma-plane DRM descriptor from RG88 to GR88 so its byte order
 matches the data. A wrong descriptor can corrupt video colors while the receiver's menu remains correct.
-The receiver artifact included by the complete build in the [build guide](Build-the-USB-image#complete-build) corrects the NV12 chroma descriptor and exports a
+The receiver artifact included by the complete build in the [build guide](Build-the-USB-image.md#complete-build) corrects the NV12 chroma descriptor and exports a
 single memory object, which Steam's Vulkan importer requires. Build it with
 `tools/build-remote-play.sh` and include it with `--remote-play-dir`.
 
@@ -493,7 +496,7 @@ longer is. Hardware testing is required after installing a new image.
 ## NVENC encoding from a 32-bit Steam host
 
 RTX 50 hardware can encode video, but NVIDIA's 32-bit CUDA interface cannot use
-these GPUs. The NVENC bridge included by the complete build in the [build guide](Build-the-USB-image#complete-build) provides a VAAPI encoder to the 32-bit Steam
+these GPUs. The NVENC bridge included by the complete build in the [build guide](Build-the-USB-image.md#complete-build) provides a VAAPI encoder to the 32-bit Steam
 host. Frames pass through shared memory to a 64-bit helper, which runs CUDA and
 NVENC, then returns H.264 or HEVC bitstreams. Steam therefore reports VAAPI HEVC
 or VAAPI H264 even though encoding is performed by NVIDIA hardware.
@@ -533,7 +536,7 @@ Before the build, `tools/check-build-host.sh` checks tools, local filesystem typ
 and space. Its temporary loop-backed Btrfs image and OverlayFS write test run in
 a private mount namespace. Cleanup removes only its own temporary probe after
 unmounting and detaching; failed cleanup retains the directory for inspection.
-See [Build on Windows](Build-on-Windows) for setup and validation limits.
+See [Build on Windows](Build-on-Windows.md) for setup and validation limits.
 
 
 ## Complete image build
@@ -552,7 +555,7 @@ stops background processes rooted in that build environment, unmounts it and
 discards its compilation layer, then invokes the
 normal installer with every artifact and updater source. A failure prevents later
 stages from running. The output checksum is only generated after the installer
-returns successfully. See [Complete build](Build-the-USB-image#complete-build)
+returns successfully. See [Complete build](Build-the-USB-image.md#complete-build)
 for defaults, space requirements and the current validation scope.
 
 ## Native Steam GPU compositing

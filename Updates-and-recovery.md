@@ -5,7 +5,7 @@
 This page covers SteamOS updates, the NVIDIA driver and recovery. The tools this
 project adds are updated by their own shortcut, **SteamOS NVIDIA Installer
 Update** in Desktop Mode; see
-[Installer updates](Installer-Updates).
+[Installer updates](Installer-Updates.md).
 
 ## Update from Steam
 
@@ -252,7 +252,7 @@ sudo cat /var/log/steamos-nvidia-repatch.log > ~/steamos-nvidia-repatch.txt
 
 Check the first failure: insufficient space, an unavailable package, signature
 failure or a compiler error need different fixes. Follow
-[Troubleshooting](Troubleshooting). Do not manually create completion markers
+[Troubleshooting](Troubleshooting.md). Do not manually create completion markers
 or mark a partially repaired boot slot valid.
 
 ## If the installed system cannot start
@@ -267,7 +267,7 @@ substitute for a backup. **Install SteamOS (NVIDIA) to Disk** erases the selecte
 disk.
 
 The repair checks the staged slot before enabling it. Automatic recovery from
-power loss or a failed graphical boot is not guaranteed; the optional [Safe Graphics](Safe-Graphics) session must be selected manually
+power loss or a failed graphical boot is not guaranteed; the optional [Safe Graphics](Safe-Graphics.md) session must be selected manually
 and does not provide automatic recovery.
 
 ## After an interrupted update
@@ -338,8 +338,23 @@ Choose the full package version you intend to test. The command prints the pinne
 package URLs without changing the system. Support libraries retain their existing
 pins; unsupported dependencies cause installation to stop.
 
-Leave space on `/home` for a root partition copy plus 12 GiB, normally about
-17 GiB in total. Finish pending OS updates and reboot first. Do not start another
+Driver preparation requires **9 GiB free on `/home`** for a standard 5 GiB root
+partition, or **10 GiB** for an 8 GiB root. With a larger root partition, leave its
+size plus 2 GiB.
+The temporary root clone is removed before rebuilding the driver, so the required
+space is the larger of the root partition and the 8 GiB build workspace, plus a reserve of
+1 GiB for roots smaller than 8 GiB, or 2 GiB for roots of 8 GiB or more.
+These stages are not added together. The build workspace includes
+downloaded packages, caches, headers and DKMS output and remains capped at 8 GiB.
+The early check and staging check use the same policy, and repatch checks again
+before creating the build workspace. This also covers repatch after an OS update.
+
+An update of the integration itself does not rebuild the driver. It needs only
+the inactive root partition size plus the same margin, normally **6 GiB** for a
+5 GiB root or **10 GiB** for an 8 GiB root; see
+[Installer Updates](Installer-Updates).
+
+Finish pending OS updates and reboot first. Do not start another
 update or turn off the PC during preparation.
 
 Start the operation as a system service so it can continue if the terminal closes:
